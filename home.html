@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KASIRA — Kecerdasan Arus Kas untuk UMKM Indonesia</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root {
+  --lavender-light: #D9C4E0;
+  --lavender-mid: #B89CC8;
+  --pink-soft: #D4A8C7;
+  --peach: #EAC8B8;
+  --cream: #EEE5D4;
+  --mint: #C2DAB8;
+  --text-dark: #2A1F33;
+  --text-mid: #5A4A6A;
+  --text-light: #8A7A96;
+  --white: #FDFBFF;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text-dark);
+  overflow-x: hidden;
+}
+
+/* ── CURSOR ── */
+.cursor {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--lavender-mid);
+  position: fixed; pointer-events: none; z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+  mix-blend-mode: multiply;
+}
+.cursor-ring {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--lavender-mid);
+  position: fixed; pointer-events: none; z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: transform 0.18s ease-out, width 0.3s, height 0.3s, border-color 0.3s;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 20px 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: background 0.4s, backdrop-filter 0.4s, box-shadow 0.4s;
+}
+nav.scrolled {
+  background: rgba(253,251,255,0.82);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 1px 0 rgba(184,156,200,0.2);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem; font-weight: 900;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--lavender-mid), var(--pink-soft));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.logo {
+  display: flex;
+  align-items: center;
+}
+.logo img {
+  height: 45px;   /* ini yang ngatur ukuran */
+  width: auto;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+}
+.logo img:hover {
+  transform: scale(1.05);
+}
+.nav-links { display: flex; gap: 36px; list-style: none; }
+.nav-links a {
+  font-size: 0.88rem; font-weight: 500; color: var(--text-mid);
+  text-decoration: none; letter-spacing: 0.03em;
+  position: relative; padding-bottom: 3px;
+}
+.nav-links a::after {
+  content:''; position: absolute; bottom: 0; left: 0;
+  width: 0; height: 1.5px;
+  background: var(--lavender-mid);
+  transition: width 0.3s ease;
+}
+.nav-links a:hover::after { width: 100%; }
+.nav-cta {
+  background: var(--lavender-mid); color: var(--white);
+  border: none; padding: 10px 24px; border-radius: 100px;
+  font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 600;
+  cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+  letter-spacing: 0.02em;
+}
+.nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(184,156,200,0.5); background: var(--pink-soft); }
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+  padding: 120px 40px 80px;
+  position: relative; overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 30%, rgba(217,196,224,0.55) 0%, transparent 70%),
+              radial-gradient(ellipse 60% 40% at 80% 80%, rgba(194,218,184,0.35) 0%, transparent 60%),
+              radial-gradient(ellipse 50% 40% at 10% 70%, rgba(234,200,184,0.4) 0%, transparent 60%),
+              var(--cream);
+}
+.hero-orb {
+  position: absolute; border-radius: 50%; filter: blur(80px);
+  animation: float 8s ease-in-out infinite;
+}
+.orb1 { width:500px;height:500px; background:rgba(217,196,224,0.4); top:-100px;left:-150px; animation-delay:0s; }
+.orb2 { width:400px;height:400px; background:rgba(194,218,184,0.35); bottom:-80px;right:-100px; animation-delay:-3s; }
+.orb3 { width:300px;height:300px; background:rgba(212,168,199,0.3); top:40%;left:60%; animation-delay:-5s; }
+
+@keyframes float {
+  0%,100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-40px) scale(1.06); }
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.7); border: 1px solid rgba(184,156,200,0.4);
+  border-radius: 100px; padding: 8px 18px; margin-bottom: 32px;
+  font-size: 0.78rem; font-weight: 600; color: var(--lavender-mid);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  position: relative; z-index: 1;
+  opacity: 0; transform: translateY(20px);
+  animation: fadeUp 0.8s forwards 0.2s;
+}
+.badge-dot { width:7px;height:7px;border-radius:50%;background:var(--mint);animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:0.6} }
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 7vw, 6rem);
+  font-weight: 900; line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--text-dark);
+  position: relative; z-index: 1; margin-bottom: 24px;
+  opacity: 0; transform: translateY(30px);
+  animation: fadeUp 0.9s forwards 0.4s;
+}
+.hero-title em {
+  font-style: italic;
+  background: linear-gradient(135deg, var(--lavender-mid) 0%, var(--pink-soft) 50%, var(--peach) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+.hero-sub {
+  max-width: 600px; font-size: 1.1rem; font-weight: 400;
+  color: var(--text-mid); line-height: 1.7;
+  position: relative; z-index: 1; margin-bottom: 48px;
+  opacity: 0; transform: translateY(20px);
+  animation: fadeUp 0.9s forwards 0.6s;
+}
+
+.hero-actions {
+  display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+  position: relative; z-index: 1;
+  opacity: 0; transform: translateY(20px);
+  animation: fadeUp 0.9s forwards 0.8s;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--lavender-mid), var(--pink-soft));
+  color: var(--white); border: none; padding: 16px 36px;
+  border-radius: 100px; font-family: 'DM Sans',sans-serif;
+  font-size: 1rem; font-weight: 600; cursor: pointer;
+  transition: transform 0.25s, box-shadow 0.25s;
+  box-shadow: 0 8px 32px rgba(184,156,200,0.4);
+}
+.btn-primary:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 16px 48px rgba(184,156,200,0.55); }
+.btn-ghost {
+  background: rgba(255,255,255,0.6); color: var(--text-mid);
+  border: 1.5px solid rgba(184,156,200,0.4); padding: 16px 36px;
+  border-radius: 100px; font-family: 'DM Sans',sans-serif;
+  font-size: 1rem; font-weight: 500; cursor: pointer;
+  transition: background 0.2s, transform 0.2s, border-color 0.2s;
+  backdrop-filter: blur(8px);
+}
+.btn-ghost:hover { background: rgba(217,196,224,0.3); border-color: var(--lavender-mid); transform: translateY(-2px); }
+
+.hero-stats {
+  display: flex; gap: 60px; justify-content: center;
+  margin-top: 80px; position: relative; z-index: 1;
+  opacity: 0; transform: translateY(20px);
+  animation: fadeUp 0.9s forwards 1s;
+}
+.stat-item { text-align: center; }
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.4rem; font-weight: 900;
+  color: var(--text-dark); line-height: 1;
+}
+.stat-num span { color: var(--lavender-mid); }
+.stat-label { font-size: 0.8rem; color: var(--text-light); margin-top: 6px; font-weight: 500; letter-spacing: 0.04em; }
+
+/* scroll indicator */
+.scroll-hint {
+  position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+  z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: 0; animation: fadeUp 1s forwards 1.3s;
+}
+.scroll-line {
+  width: 1px; height: 50px;
+  background: linear-gradient(to bottom, var(--lavender-mid), transparent);
+  animation: scrollLine 2s ease-in-out infinite;
+}
+@keyframes scrollLine { 0%{transform:scaleY(0);transform-origin:top} 50%{transform:scaleY(1);transform-origin:top} 51%{transform:scaleY(1);transform-origin:bottom} 100%{transform:scaleY(0);transform-origin:bottom} }
+.scroll-hint span { font-size:0.7rem;letter-spacing:0.1em;color:var(--text-light);text-transform:uppercase; }
+
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── PROBLEM ── */
+#problem {
+  padding: 120px 60px;
+  background: var(--white);
+  position: relative; overflow: hidden;
+}
+.section-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--lavender-mid); font-weight: 700;
+  display: inline-flex; align-items: center; gap: 10px; margin-bottom: 20px;
+}
+.section-tag::before { content:''; width:30px;height:1.5px;background:var(--lavender-mid); }
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 900;
+  line-height: 1.1; letter-spacing: -0.02em; color: var(--text-dark);
+  max-width: 640px;
+}
+.section-title em { font-style: italic; color: var(--lavender-mid); }
+.section-body { font-size: 1.05rem; line-height: 1.8; color: var(--text-mid); max-width: 560px; margin-top: 20px; }
+
+.problem-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+  align-items: center; max-width: 1200px; margin: 0 auto;
+}
+.problem-visual {
+  position: relative; display: flex; align-items: center; justify-content: center;
+}
+.problem-card {
+  background: linear-gradient(135deg, rgba(217,196,224,0.3), rgba(212,168,199,0.2));
+  border: 1px solid rgba(184,156,200,0.3);
+  border-radius: 24px; padding: 40px;
+  backdrop-filter: blur(8px);
+}
+.stat-big {
+  font-family: 'Playfair Display', serif;
+  font-size: 4rem; font-weight: 900; color: var(--lavender-mid);
+  line-height: 1;
+}
+.stat-desc { font-size: 1rem; color: var(--text-mid); margin-top: 12px; line-height: 1.6; }
+.problem-float {
+  position: absolute;
+  background: var(--white); border-radius: 16px;
+  padding: 16px 20px; box-shadow: 0 12px 40px rgba(90,74,106,0.12);
+  font-size: 0.85rem; font-weight: 500; color: var(--text-mid);
+  display: flex; align-items: center; gap: 10px;
+  animation: floatCard 5s ease-in-out infinite;
+}
+.float1 { bottom: -20px; right: -30px; animation-delay: 0s; }
+.float2 { top: -15px; left: -20px; animation-delay: -2.5s; }
+@keyframes floatCard {
+  0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)}
+}
+
+.float-icon i {
+  font-size: 20px;
+  color: var(--lavender-mid);
+}
+
+/* ── FEATURES ── */
+#features {
+  padding: 120px 60px;
+  background: var(--cream);
+  position: relative;
+}
+.features-header { text-align: center; max-width: 700px; margin: 0 auto 80px; }
+.features-header .section-tag { justify-content: center; }
+.features-header .section-title { margin: 0 auto; text-align: center; }
+
+.features-showcase {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; gap: 24px;
+}
+
+/* Big feature cards */
+.feat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.feat-card {
+  border-radius: 28px; padding: 48px;
+  position: relative; overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s;
+  cursor: default;
+}
+.feat-card:hover { transform: translateY(-6px) scale(1.01); }
+.feat-card.alert-card {
+  background: linear-gradient(145deg, rgba(217,196,224,0.6) 0%, rgba(212,168,199,0.4) 100%);
+  border: 1px solid rgba(217,196,224,0.8);
+  grid-column: 1;
+}
+.feat-card.score-card {
+  background: linear-gradient(145deg, rgba(194,218,184,0.5) 0%, rgba(238,229,212,0.6) 100%);
+  border: 1px solid rgba(194,218,184,0.7);
+}
+.feat-card.predict-card {
+  background: linear-gradient(145deg, rgba(234,200,184,0.5) 0%, rgba(212,168,199,0.3) 100%);
+  border: 1px solid rgba(234,200,184,0.7);
+}
+.feat-card.ai-card {
+  background: linear-gradient(145deg, rgba(184,156,200,0.35) 0%, rgba(234,200,184,0.4) 100%);
+  border: 1px solid rgba(184,156,200,0.5);
+}
+
+.feat-card.wide { grid-column: 1 / -1; }
+
+.feat-icon {
+  width: 56px; height: 56px; border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; margin-bottom: 24px;
+  background: rgba(255,255,255,0.7); box-shadow: 0 4px 16px rgba(90,74,106,0.1);
+}
+.feat-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem; font-weight: 700; color: var(--text-dark); margin-bottom: 12px;
+}
+.feat-sub { font-size: 0.95rem; line-height: 1.7; color: var(--text-mid); max-width: 380px; }
+.feat-tag {
+  display: inline-block; margin-top: 24px;
+  background: rgba(255,255,255,0.6); border: 1px solid rgba(184,156,200,0.3);
+  border-radius: 100px; padding: 6px 16px;
+  font-size: 0.78rem; font-weight: 600; color: var(--lavender-mid);
+  letter-spacing: 0.04em;
+}
+
+/* Alert animation */
+.alert-animation {
+  position: absolute; right: 32px; bottom: 32px;
+  display: flex; flex-direction: column; gap: 10px; width: 200px;
+}
+.alert-bubble {
+  background: rgba(255,255,255,0.85); border-radius: 14px; padding: 12px 16px;
+  font-size: 0.78rem; color: var(--text-mid); font-weight: 500;
+  box-shadow: 0 4px 16px rgba(90,74,106,0.1);
+  display: flex; align-items: center; gap: 8px;
+  opacity: 0; transform: translateX(20px);
+  animation: slideAlerts 6s ease-in-out infinite;
+}
+.alert-bubble:nth-child(2) { animation-delay: 2s; }
+.alert-bubble:nth-child(3) { animation-delay: 4s; }
+@keyframes slideAlerts {
+  0%,10% { opacity:0; transform: translateX(20px); }
+  20%,80% { opacity:1; transform: translateX(0); }
+  90%,100% { opacity:0; transform: translateX(-10px); }
+}
+.alert-dot { width:8px;height:8px;border-radius:50%;flex-shrink:0; }
+.dot-warn { background:#E8A87C; }
+.dot-ok { background:var(--mint); }
+.dot-alert { background: var(--pink-soft); }
+
+/* Score bar animation */
+.score-visual {
+  position: absolute; right: 32px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 8px; width: 140px;
+}
+.score-bar-label { font-size: 0.72rem; color: var(--text-light); font-weight: 500; display: flex; justify-content: space-between; }
+.score-bar-track { height: 8px; background: rgba(255,255,255,0.5); border-radius: 100px; overflow: hidden; }
+.score-bar-fill {
+  height: 100%; border-radius: 100px;
+  background: linear-gradient(90deg, var(--lavender-mid), var(--mint));
+  width: 0;
+  transition: width 1.5s ease;
+}
+.score-circle {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: conic-gradient(var(--lavender-mid) 0% 78%, rgba(255,255,255,0.4) 78% 100%);
+  display: flex; align-items: center; justify-content: center;
+  margin: 12px auto 0;
+  box-shadow: 0 4px 20px rgba(184,156,200,0.3);
+}
+.score-circle-inner {
+  width: 58px; height: 58px; border-radius: 50%;
+  background: rgba(255,255,255,0.85);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.score-num { font-family:'Playfair Display',serif; font-size:1.2rem; font-weight:900; color:var(--lavender-mid); line-height:1; }
+.score-lbl { font-size:0.55rem; color:var(--text-light); font-weight:600; letter-spacing:0.06em; }
+
+/* Predict chart */
+.predict-chart {
+  position: absolute; right: 24px; bottom: 32px;
+  width: 200px; height: 90px;
+}
+a {
+  text-decoration: none;
+}
+.predict-svg { width: 100%; height: 100%; }
+
+/* AI chat animation */
+.ai-chat {
+  position: absolute; right: 32px; top: 50%; transform: translateY(-50%);
+  width: 180px; display: flex; flex-direction: column; gap: 8px;
+}
+.chat-bubble {
+  border-radius: 14px; padding: 10px 14px;
+  font-size: 0.78rem; line-height: 1.5; font-weight: 500;
+  opacity: 0;
+  animation: chatAppear 8s ease-in-out infinite;
+}
+.chat-user { background: rgba(255,255,255,0.8); color: var(--text-mid); align-self: flex-end; animation-delay: 0s; }
+.chat-ai { background: rgba(184,156,200,0.3); color: var(--text-dark); animation-delay: 1.5s; }
+.chat-user2 { background: rgba(255,255,255,0.8); color: var(--text-mid); align-self: flex-end; animation-delay: 4s; }
+@keyframes chatAppear {
+  0%,5%{opacity:0;transform:translateY(6px)}
+  15%,75%{opacity:1;transform:translateY(0)}
+  85%,100%{opacity:0}
+}
+
+/* ── HOW IT WORKS ── */
+#how {
+  padding: 120px 60px;
+  background: var(--white);
+}
+.how-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+  align-items: center; max-width: 1200px; margin: 0 auto;
+}
+.how-steps { margin-top: 48px; display: flex; flex-direction: column; gap: 0; }
+.how-step {
+  display: grid; grid-template-columns: 48px 1fr; gap: 24px;
+  padding: 28px 0;
+  border-bottom: 1px solid rgba(184,156,200,0.15);
+  transition: padding-left 0.3s;
+  cursor: default;
+}
+.how-step:hover { padding-left: 12px; }
+.how-step:last-child { border-bottom: none; }
+.step-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem; font-weight: 700; color: var(--lavender-mid);
+  letter-spacing: 0.05em; padding-top: 4px;
+}
+.step-title { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; color:var(--text-dark); margin-bottom:8px; }
+.step-desc { font-size:0.92rem; color:var(--text-mid); line-height:1.6; }
+
+.how-visual {
+  position: relative;
+}
+.phone-mockup {
+  width: 280px; margin: 0 auto;
+  background: var(--text-dark);
+  border-radius: 44px; padding: 14px;
+  box-shadow: 0 40px 100px rgba(42,31,51,0.25), 0 0 0 1px rgba(255,255,255,0.1) inset;
+  animation: phoneSway 6s ease-in-out infinite;
+}
+@keyframes phoneSway {
+  0%,100%{transform:rotate(-1.5deg) translateY(0)}
+  50%{transform:rotate(1.5deg) translateY(-12px)}
+}
+.phone-inner {
+  background: linear-gradient(160deg, #F8F4FF 0%, var(--cream) 100%);
+  border-radius: 34px; overflow: hidden; height: 540px;
+  padding: 28px 20px; display: flex; flex-direction: column; gap: 16px;
+}
+.phone-header { font-family:'Playfair Display',serif; font-size:0.95rem; font-weight:700; color:var(--text-dark); }
+.phone-sub { font-size:0.72rem; color:var(--text-light); margin-top:2px; }
+.phone-metric {
+  background: rgba(255,255,255,0.8); border-radius: 16px; padding: 16px;
+  border: 1px solid rgba(184,156,200,0.2);
+}
+.pm-label { font-size:0.7rem; color:var(--text-light); font-weight:500; letter-spacing:0.04em; margin-bottom:6px; }
+.pm-value { font-family:'Playfair Display',serif; font-size:1.4rem; font-weight:900; color:var(--text-dark); }
+.pm-change { font-size:0.72rem; font-weight:600; color:var(--mint); margin-left:8px; }
+.phone-alert-card {
+  background: linear-gradient(135deg, rgba(217,196,224,0.5), rgba(212,168,199,0.3));
+  border-radius: 16px; padding: 14px 16px; border: 1px solid rgba(217,196,224,0.6);
+}
+.pac-title { font-size:0.75rem; font-weight:700; color:var(--lavender-mid); margin-bottom:4px; letter-spacing:0.04em; }
+.pac-body { font-size:0.8rem; color:var(--text-mid); line-height:1.5; }
+.phone-chart-area {
+  background: rgba(255,255,255,0.7); border-radius: 16px; padding: 16px;
+  flex: 1; border: 1px solid rgba(184,156,200,0.15);
+}
+.pca-label { font-size:0.7rem; color:var(--text-light); margin-bottom:12px; font-weight:500; }
+.mini-bars { display:flex; gap:6px; align-items:flex-end; height:60px; }
+.mini-bar {
+  flex:1; border-radius: 6px 6px 0 0;
+  background: linear-gradient(to top, var(--lavender-mid), var(--pink-soft));
+  animation: growBar 2s ease forwards;
+}
+@keyframes growBar { from{transform:scaleY(0);transform-origin:bottom} to{transform:scaleY(1);transform-origin:bottom} }
+.mini-bar:nth-child(1){height:40%;animation-delay:0.1s;}
+.mini-bar:nth-child(2){height:60%;animation-delay:0.2s;}
+.mini-bar:nth-child(3){height:45%;animation-delay:0.3s;}
+.mini-bar:nth-child(4){height:75%;animation-delay:0.4s;}
+.mini-bar:nth-child(5){height:55%;animation-delay:0.5s;}
+.mini-bar:nth-child(6){height:85%;animation-delay:0.6s;}
+.mini-bar:nth-child(7){height:70%;animation-delay:0.7s; background: linear-gradient(to top, var(--mint), #A8D4A0); opacity:0.5;}
+
+.floating-badges { position:absolute; left:-60px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:16px; }
+.fbadge {
+  background: var(--white); border-radius: 100px;
+  padding: 10px 18px; display:flex; align-items:center; gap:10px;
+  box-shadow: 0 8px 32px rgba(90,74,106,0.12);
+  font-size:0.8rem; font-weight:600; color:var(--text-mid);
+  white-space: nowrap;
+  animation: floatBadge 5s ease-in-out infinite;
+}
+.fbadge:nth-child(2){ animation-delay: -2s; }
+@keyframes floatBadge { 0%,100%{transform:translateX(0)} 50%{transform:translateX(8px)} }
+.fbadge-icon { font-size:1.1rem; }
+
+/* ── MARKET ── */
+#market {
+  padding: 120px 60px;
+  background: var(--text-dark);
+  color: var(--cream);
+  position: relative; overflow: hidden;
+}
+#market::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse 60% 50% at 30% 50%, rgba(184,156,200,0.15) 0%, transparent 60%),
+              radial-gradient(ellipse 40% 40% at 80% 80%, rgba(194,218,184,0.1) 0%, transparent 60%);
+}
+.market-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+  align-items: center; max-width: 1200px; margin: 0 auto;
+  position: relative; z-index: 1;
+}
+#market .section-tag { color: var(--lavender-light); }
+#market .section-tag::before { background: var(--lavender-light); }
+#market .section-title { color: var(--cream); }
+#market .section-body { color: rgba(238,229,212,0.7); }
+
+.market-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.market-num-card {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px; padding: 28px 24px;
+  transition: background 0.3s, transform 0.3s;
+}
+.market-num-card:hover { background: rgba(184,156,200,0.12); transform: translateY(-4px); }
+.mn-value {
+  font-family:'Playfair Display',serif;
+  font-size:2rem; font-weight:900; color:var(--lavender-light);
+  line-height:1; margin-bottom:8px;
+}
+.mn-label { font-size:0.82rem; color:rgba(238,229,212,0.6); line-height:1.5; }
+.mn-accent { font-family:'Space Mono',monospace; font-size:0.65rem; color:var(--mint); letter-spacing:0.08em; margin-top:10px; }
+
+/* ── PRICING ── */
+#pricing {
+  padding: 120px 60px;
+  background: var(--cream);
+}
+.pricing-header { text-align: center; margin-bottom: 64px; }
+.pricing-header .section-tag { justify-content: center; }
+.pricing-header .section-title { text-align: center; margin: 0 auto; }
+
+.pricing-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px;
+  max-width: 1000px; margin: 0 auto;
+}
+.price-card {
+  background: var(--white); border-radius: 28px; padding: 40px 36px;
+  border: 1px solid rgba(184,156,200,0.2);
+  transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s;
+  position: relative; overflow: hidden;
+}
+.price-card:hover { transform: translateY(-8px); box-shadow: 0 24px 60px rgba(90,74,106,0.12); }
+.price-card.featured {
+  background: linear-gradient(145deg, rgba(184,156,200,0.35), rgba(212,168,199,0.3));
+  border: 1.5px solid rgba(184,156,200,0.6);
+  transform: scale(1.04);
+}
+.price-card.featured:hover { transform: scale(1.04) translateY(-8px); }
+.pc-badge {
+  position: absolute; top: 20px; right: 20px;
+  background: var(--lavender-mid); color: var(--white);
+  border-radius: 100px; padding: 4px 14px;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em;
+}
+.pc-tier { font-size: 0.78rem; font-weight: 700; color: var(--lavender-mid); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 16px; }
+.pc-price {
+  font-family:'Playfair Display',serif;
+  font-size: 2.4rem; font-weight: 900; color: var(--text-dark);
+  line-height: 1; margin-bottom: 4px;
+}
+.pc-price span { font-size: 1rem; font-weight: 400; color: var(--text-light); font-family:'DM Sans',sans-serif; }
+.pc-desc { font-size: 0.88rem; color: var(--text-light); margin-bottom: 28px; line-height: 1.5; }
+.pc-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+.pc-features li { display: flex; align-items: flex-start; gap: 10px; font-size: 0.88rem; color: var(--text-mid); line-height: 1.4; }
+.pc-features li::before { content:'✦'; color: var(--lavender-mid); font-size: 0.7rem; margin-top: 3px; flex-shrink: 0; }
+.pc-btn {
+  width: 100%; padding: 14px; border-radius: 100px;
+  font-family:'DM Sans',sans-serif; font-size:0.92rem; font-weight:600;
+  cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+  border: none;
+}
+.pc-btn.outline {
+  background: transparent; border: 1.5px solid rgba(184,156,200,0.4); color: var(--text-mid);
+}
+.pc-btn.outline:hover { border-color: var(--lavender-mid); color: var(--lavender-mid); transform: translateY(-2px); }
+.pc-btn.solid {
+  background: linear-gradient(135deg, var(--lavender-mid), var(--pink-soft));
+  color: var(--white); box-shadow: 0 8px 24px rgba(184,156,200,0.4);
+}
+.pc-btn.solid:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(184,156,200,0.5); }
+
+/* ── TEAM ── */
+#team {
+  padding: 120px 60px;
+  background: var(--white);
+}
+.team-header { text-align: center; margin-bottom: 64px; }
+.team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; max-width: 960px; margin: 0 auto; }
+.team-card {
+  border-radius: 28px; padding: 40px 32px; text-align: center;
+  transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.team-card:hover { transform: translateY(-8px) rotate(0.5deg); }
+.team-card:nth-child(1) { background: linear-gradient(145deg, rgba(217,196,224,0.4), rgba(212,168,199,0.25)); border: 1px solid rgba(217,196,224,0.6); }
+.team-card:nth-child(2) { background: linear-gradient(145deg, rgba(184,156,200,0.3), rgba(217,196,224,0.35)); border: 1px solid rgba(184,156,200,0.4); }
+.team-card:nth-child(3) { background: linear-gradient(145deg, rgba(194,218,184,0.35), rgba(238,229,212,0.5)); border: 1px solid rgba(194,218,184,0.5); }
+.team-avatar {
+  width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+  background: rgba(255,255,255,0.7); box-shadow: 0 8px 24px rgba(90,74,106,0.1);
+}
+.team-name { font-family:'Playfair Display',serif; font-size:1.15rem; font-weight:700; color:var(--text-dark); margin-bottom:6px; }
+.team-role { font-size:0.78rem; font-weight:600; color:var(--lavender-mid); letter-spacing:0.06em; text-transform:uppercase; margin-bottom:14px; }
+.team-bio { font-size:0.88rem; color:var(--text-mid); line-height:1.65; }
+
+/* ── CTA ── */
+#cta {
+  padding: 120px 60px;
+  text-align: center;
+  background: linear-gradient(160deg, var(--lavender-light) 0%, var(--pink-soft) 40%, var(--peach) 70%, var(--cream) 100%);
+  position: relative; overflow: hidden;
+}
+#cta::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(255,255,255,0.3) 0%, transparent 70%);
+}
+.cta-content { position: relative; z-index:1; max-width: 700px; margin: 0 auto; }
+.cta-title {
+  font-family:'Playfair Display',serif;
+  font-size: clamp(2.4rem, 5vw, 4rem); font-weight:900;
+  line-height: 1.08; letter-spacing:-0.03em; color: var(--text-dark);
+  margin-bottom: 20px;
+}
+.cta-sub { font-size:1.1rem; color:var(--text-mid); line-height:1.7; margin-bottom:48px; }
+.cta-actions { display:flex; justify-content:center; gap:16px; flex-wrap:wrap; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--text-dark); color: rgba(238,229,212,0.6);
+  padding: 48px 60px;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 24px;
+}
+.footer-logo { font-family:'Playfair Display',serif; font-size:1.4rem; font-weight:900; color:var(--lavender-light); }
+.footer-tagline { font-size:0.8rem; margin-top:4px; }
+.footer-links { display:flex; gap:32px; flex-wrap:wrap; }
+.footer-links a { font-size:0.82rem; color:rgba(238,229,212,0.5); text-decoration:none; transition:color 0.2s; }
+.footer-links a:hover { color:var(--lavender-light); }
+.footer-copy { font-size:0.78rem; color:rgba(238,229,212,0.3); }
+
+/* ── SCROLL REVEAL ── */
+.reveal {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ── MARQUEE ── */
+.marquee-section {
+  background: var(--lavender-mid); overflow: hidden; padding: 18px 0;
+  white-space: nowrap; position: relative;
+}
+.marquee-track {
+  display: inline-flex; gap: 60px;
+  animation: marquee 20s linear infinite;
+}
+.marquee-track span {
+  font-family:'Space Mono',monospace; font-size:0.75rem;
+  color:rgba(255,255,255,0.85); letter-spacing:0.1em; text-transform:uppercase;
+}
+.marquee-sep { color: rgba(255,255,255,0.4) !important; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  nav { padding: 16px 24px; }
+  .nav-links { display: none; }
+  #hero { padding: 100px 24px 60px; }
+  .hero-stats { gap: 32px; }
+  .problem-grid,.how-grid,.market-grid { grid-template-columns: 1fr; gap: 40px; }
+  .feat-row { grid-template-columns: 1fr; }
+  .feat-card.wide { grid-column: 1; }
+  .pricing-grid { grid-template-columns: 1fr; max-width: 400px; }
+  .price-card.featured { transform: none; }
+  .team-grid { grid-template-columns: 1fr; }
+  #problem,#features,#how,#market,#pricing,#team,#cta { padding: 80px 24px; }
+  footer { padding: 40px 24px; flex-direction: column; text-align: center; }
+  .problem-float, .score-visual, .alert-animation, .ai-chat, .predict-chart, .floating-badges { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+<div class="logo">
+    <img src="logokasira.png" alt="Kasira Logo">
+    <div class="nav-logo">    KASIRA</div>
+</div> 
+<ul class="nav-links">
+    <li><a href="#features">Fitur</a></li>
+    <li><a href="#how">Cara Kerja</a></li>
+    <li><a href="#market">Pasar</a></li>
+    <li><a href="#pricing">Harga</a></li>
+    <li><a href="#team">Tim</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Mulai Gratis</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+   Kasira: AI-powered cashflow intelligence platform untuk UMKM
+  </div>
+
+  <h1 class="hero-title">
+    Keuangan yang <em>Berpikir</em><br>
+    Bersama Bisnismu
+  </h1>
+  <p class="hero-sub">
+    KASIRA mengubah catatan transaksi harian menjadi wawasan keuangan yang langsung bisa ditindaklanjuti. Mendeteksi risiko sebelum terjadi, dan membantu UMKM Indonesia tumbuh tanpa kebingungan.
+  </p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Lihat Semua Fitur ↓</button>
+    <button class="btn-ghost" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">Cara Kerja</button>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num"><span id="c1">0</span>jt+</div>
+      <div class="stat-label">UMKM di Indonesia</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num"><span id="c2">0</span>%</div>
+      <div class="stat-label">Kesulitan kelola arus kas</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num"><span id="c3">0</span>%</div>
+      <div class="stat-label">Tutup sebelum 3 tahun</div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span></span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span>Kecerdasan Arus Kas</span><span class="marquee-sep">✦</span>
+    <span>KASIRA Alert</span><span class="marquee-sep">✦</span>
+    <span>KASIRA Score</span><span class="marquee-sep">✦</span>
+    <span>Prediksi 90 Hari</span><span class="marquee-sep">✦</span>
+    <span>AI Mentor Bisnis</span><span class="marquee-sep">✦</span>
+    <span>Laporan Otomatis</span><span class="marquee-sep">✦</span>
+    <span>Untuk 64 Juta UMKM</span><span class="marquee-sep">✦</span>
+    <span>Kecerdasan Arus Kas</span><span class="marquee-sep">✦</span>
+    <span>KASIRA Alert</span><span class="marquee-sep">✦</span>
+    <span>KASIRA Score</span><span class="marquee-sep">✦</span>
+    <span>Prediksi 90 Hari</span><span class="marquee-sep">✦</span>
+    <span>AI Mentor Bisnis</span><span class="marquee-sep">✦</span>
+    <span>Laporan Otomatis</span><span class="marquee-sep">✦</span>
+    <span>Untuk 64 Juta UMKM</span><span class="marquee-sep">✦</span>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="problem-grid">
+    <div>
+      <div class="section-tag reveal">Masalah Nyata</div>
+      <h2 class="section-title reveal reveal-delay-1">Ramai pembeli,<br>tapi <em>tetap merugi</em></h2>
+      <p class="section-body reveal reveal-delay-2">
+        Di Indonesia, lebih dari <strong>63,6% UKM kesulitan mengelola arus kas </strong> — bukan karena tidak mau, tetapi karena tidak ada alat yang benar-benar bekerja untuk mereka. Tanpa pencatatan yang bermakna, <strong>jutaan pelaku usaha terjebak dalam siklus yang sama </strong>dari tahun ke tahun.
+      </p>
+      <p class="section-body reveal reveal-delay-3" style="margin-top:16px;">
+        Mereka kekurangan sistem yang bisa <strong>berpikir bersama</strong> mereka. KASIRA hadir untuk mengakhiri itu.
+      </p>
+    </div>
+    <div class="problem-visual reveal reveal-delay-2">
+      <div class="problem-card">
+        <div class="stat-big">60%+</div>
+        <div class="stat-desc">usaha kecil tutup sebelum tahun ketiga — bukan karena produknya buruk, tapi karena tidak ada sistem keuangan yang tepat.</div>
+      </div>
+      <div class="problem-float float1">
+        <span class="float-icon">
+            <i class="fa-solid fa-sack-dollar"></i>
+        </span>
+        <span>Saldo habis, tidak tahu kenapa</span>
+      </div>
+      <div class="problem-float float2">
+        <span class="float-icon">
+            <i class="fa-solid fa-arrow-up-right-dots"></i>
+        </span>
+        <span>Arus kas tidak terpantau</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="features-header">
+    <div class="section-tag reveal">Fitur Unggulan</div>
+    <h2 class="section-title reveal reveal-delay-1">Sistem lengkap yang<br><em>tumbuh bersamamu</em></h2>
+  </div>
+
+  <div class="features-showcase">
+    <div class="feat-row">
+      <!-- ALERT -->
+      <div class="feat-card alert-card reveal">
+        <div class="feat-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+        <div class="feat-title">KASIRA Alert</div>
+        <div class="feat-sub">Sistem peringatan dini berbasis AI yang </br> 
+            <strong> sinyal bahaya pada arus kas </strong></br> 
+            jauh sebelum kerugian terjadi, seperti</br>
+            hasil pemeriksaan kesehatan yang </br> 
+            menemukan masalah sebelum gejala muncul.</div>
+        <div class="feat-tag">Peringatan Dini AI</div>
+        <div class="alert-animation">
+          <div class="alert-bubble">
+            <div class="alert-dot dot-warn"></div>
+            Pengeluaran naik 34% minggu ini
+          </div>
+          <div class="alert-bubble">
+            <div class="alert-dot dot-ok"></div>
+            Arus kas stabil bulan depan
+          </div>
+          <div class="alert-bubble">
+            <div class="alert-dot dot-alert"></div>
+            Risiko defisit terdeteksi
+          </div>
+        </div>
+      </div>
+
+      <!-- SCORE -->
+      <div class="feat-card score-card reveal reveal-delay-1">
+        <div class="feat-icon"><i class="fa-solid fa-star"></i></div>
+        <div class="feat-title">KASIRA Score</div>
+        <div class="feat-sub">Skor kredit alternatif dari <strong>rekam jejak perilaku keuangan digital.</strong> Bagi jutaan pelaku usaha yang tak punya riwayat bank, ini membuka pintu akses permodalan formal yang sebelumnya tertutup rapat.</div>
+        <div class="feat-tag">Akses Modal Baru</div>
+        <div class="score-visual">
+          <div class="score-circle">
+            <div class="score-circle-inner">
+              <div class="score-num">78</div>
+              <div class="score-lbl">SKOR</div>
+            </div>
+          </div>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:6px;">
+            <div class="score-bar-label"><span>Konsistensi</span><span>82%</span></div>
+            <div class="score-bar-track"><div class="score-bar-fill" style="width:82%"></div></div>
+            <div class="score-bar-label"><span>Pertumbuhan</span><span>71%</span></div>
+            <div class="score-bar-track"><div class="score-bar-fill" style="width:71%;animation-delay:0.3s"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feat-row">
+      <!-- PREDICT -->
+      <div class="feat-card predict-card reveal">
+        <div class="feat-icon"><i class="fa-solid fa-hat-wizard"></i></div>
+        <div class="feat-title">Prediksi Arus Kas 90 Hari</div>
+        <div class="feat-sub">Lihat <strong>gambaran keuanganmu hingga 3 bulan ke depan.</strong> Ambil keputusan dengan keyakinan, bukan kekhawatiran.</div>
+        <div class="feat-tag">Prediksi Cerdas</div>
+        <div class="predict-chart">
+          <svg class="predict-svg" viewBox="0 0 200 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="lineGrad" x1="0" y1="0" x2="200" y2="0">
+                <stop offset="0%" stop-color="#B89CC8"/>
+                <stop offset="60%" stop-color="#D4A8C7"/>
+                <stop offset="100%" stop-color="#C2DAB8" stop-opacity="0.5"/>
+              </linearGradient>
+              <linearGradient id="fillGrad" x1="0" y1="0" x2="0" y2="90">
+                <stop offset="0%" stop-color="#B89CC8" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#B89CC8" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0 65 C20 60 30 50 50 45 C70 40 80 35 100 30 C120 25 130 20 150 22 C170 24 180 18 200 15" stroke="url(#lineGrad)" stroke-width="2.5" fill="none" stroke-linecap="round" class="predict-line"/>
+            <path d="M0 65 C20 60 30 50 50 45 C70 40 80 35 100 30 C120 25 130 20 150 22 C170 24 180 18 200 15 L200 90 L0 90 Z" fill="url(#fillGrad)"/>
+            <!-- Projected dashed -->
+            <path d="M150 22 C170 24 180 18 200 15" stroke="#C2DAB8" stroke-width="2" stroke-dasharray="4,3" fill="none" opacity="0.7"/>
+            <circle cx="150" cy="22" r="4" fill="#B89CC8"/>
+            <text x="155" y="18" font-size="7" fill="#5A4A6A" font-family="DM Sans">Proyeksi</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- AI -->
+      <div class="feat-card ai-card reveal reveal-delay-1">
+        <div class="feat-icon"><i class="fa-solid fa-robot"></i></div>
+        <div class="feat-title">AI Mentor Bisnis</div>
+        <div class="feat-sub"><strong>Asisten kecerdasan buatan sebagai mentor</strong></br>
+            bisnis personal. Siap menjawab pertanyaan dan memberikan saran kapan pun dibutuhkan dalam bahasa yang mudah dipahami siapa saja.</div>
+        <div class="feat-tag">24/7 Pendampingan</div>
+        <div class="ai-chat">
+          <div class="chat-bubble chat-user">Kenapa bulan ini defisit?</div>
+          <div class="chat-bubble chat-ai">Pengeluaran bahan baku naik 28% tapi harga jual belum disesuaikan. Saran: naikkan harga 5-8% secara bertahap.</div>
+          <div class="chat-bubble chat-user2">Kapan aman buka cabang?</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WIDE: Reports + Education -->
+    <div class="feat-card wide reveal" style="background:linear-gradient(145deg, rgba(238,229,212,0.6), rgba(194,218,184,0.3));border:1px solid rgba(194,218,184,0.5);">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;">
+        <div>
+          <div class="feat-icon"><i class="fa-solid fa-chart-line"></i></div>
+          <div class="feat-title">Laporan Keuangan Otomatis</div>
+          <div class="feat-sub">Dari <strong>catatan transaksi harian menjadi laporan keuangan lengkap secara otomatis. </strong>Tidak perlu jadi akuntan — KASIRA mengerjakannya untukmu.</div>
+          <div class="feat-tag">Laporan Instan</div>
+        </div>
+        <div>
+          <div class="feat-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+          <div class="feat-title">Edukasi & Reward Harian</div>
+          <div class="feat-sub"><strong>Konten edukasi keuangan harian </strong>dalam bahasa yang mudah dipahami, notifikasi pintar, dan sistem penghargaan yang mendorong kebiasaan mencatat secara konsisten.</div>
+          <div class="feat-tag">Belajar Sambil Berbisnis</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="how-grid">
+    <div>
+      <div class="section-tag reveal">Cara Kerja</div>
+      <h2 class="section-title reveal reveal-delay-1">Semudah kirim<br><em>pesan WhatsApp</em></h2>
+      <div class="how-steps">
+        <div class="how-step reveal reveal-delay-1">
+          <div class="step-num">01</div>
+          <div>
+            <div class="step-title">Catat Transaksi Harianmu</div>
+            <div class="step-desc"><strong>Input pemasukan dan pengeluaran </strong>lewat antarmuka yang sangat sederhana — dirancang untuk pelaku usaha dengan pengalaman digital minimal sekalipun.</div>
+          </div>
+        </div>
+        <div class="how-step reveal reveal-delay-2">
+          <div class="step-num">02</div>
+          <div>
+            <div class="step-title">AI Menganalisis Polamu</div>
+            <div class="step-desc">Sistem kecerdasan buatan KASIRA membaca pola keuanganmu, mendeteksi anomali, dan mulai membangun profilmu secara otomatis di latar belakang.</div>
+          </div>
+        </div>
+        <div class="how-step reveal reveal-delay-3">
+          <div class="step-num">03</div>
+          <div>
+            <div class="step-title">Terima Wawasan & Peringatan</div>
+            <div class="step-desc">Dapatkan notifikasi cerdas, laporan otomatis, dan rekomendasi aksi konkret — sebelum masalah membesar menjadi krisis.</div>
+          </div>
+        </div>
+        <div class="how-step reveal reveal-delay-4">
+          <div class="step-num">04</div>
+          <div>
+            <div class="step-title">Bangun Rekam Jejak Kredit</div>
+            <div class="step-desc">Seiring waktu, KASIRA Score-mu terbentuk dari perilaku keuanganmu — membuka akses ke permodalan formal yang sebelumnya tak terjangkau.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="how-visual reveal reveal-delay-2">
+      <div class="floating-badges">
+        <div class="fbadge"><span class="fbadge-icon"><i class="fa-solid fa-user-shield"></i></span> Arus kas aman</div>
+        <div class="fbadge"><span class="fbadge-icon"><i class="fa-solid fa-arrow-trend-up"></i></span> Tren positif</div>
+      </div>
+      <div class="phone-mockup">
+        <div class="phone-inner">
+          <div>
+            <div class="phone-header">Selamat pagi, Ibu Sari <i class="fa-regular fa-hand-spock"></i></div>
+            <div class="phone-sub">Selasa, 27 April 2026</div>
+          </div>
+          <div class="phone-metric">
+            <div class="pm-label">PENDAPATAN HARI INI</div>
+            <div class="pm-value">Rp 2.840.000 <span class="pm-change">↑ 12%</span></div>
+          </div>
+          <div class="phone-alert-card">
+            <div class="pac-title"><i class="fa-solid fa-bolt-lightning"></i> KASIRA ALERT</div>
+            <div class="pac-body">Pengeluaran bahan baku bulan ini sudah mencapai 78% batas aman. Pertimbangkan untuk mengurangi pembelian minggu depan.</div>
+          </div>
+          <div class="phone-chart-area">
+            <div class="pca-label">Arus Kas 7 Hari Terakhir</div>
+            <div class="mini-bars">
+              <div class="mini-bar"></div>
+              <div class="mini-bar"></div>
+              <div class="mini-bar"></div>
+              <div class="mini-bar"></div>
+              <div class="mini-bar"></div>
+              <div class="mini-bar"></div>
+              <div class="mini-bar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET -->
+<section id="market">
+  <div class="market-grid">
+    <div>
+      <div class="section-tag reveal">Peluang Pasar</div>
+      <h2 class="section-title reveal reveal-delay-1">Gelombang besar<br>sedang terbentuk</h2>
+      <p class="section-body reveal reveal-delay-2" style="margin-top:20px;">
+        Pasar fintech Indonesia menuju $32,67 miliar pada 2030. Program pemerintah "UMKM Go Digital" menargetkan 30 juta pelaku usaha masuk ekosistem digital. Momentum ini adalah hasil dari dua kekuatan yang bertemu — dan KASIRA berada tepat di posisinya.
+      </p>
+    </div>
+    <div class="market-numbers reveal reveal-delay-2">
+      <div class="market-num-card">
+        <div class="mn-value">64 Jt</div>
+        <div class="mn-label">UMKM aktif di Indonesia</div>
+        <div class="mn-accent">TARGET PASAR UTAMA</div>
+      </div>
+      <div class="market-num-card">
+        <div class="mn-value">$32.67B</div>
+        <div class="mn-label">Proyeksi pasar fintech Indonesia 2030</div>
+        <div class="mn-accent">POTENSI INDUSTRI</div>
+      </div>
+      <div class="market-num-card">
+        <div class="mn-value">30 Jt</div>
+        <div class="mn-label">Target UMKM Go Digital pemerintah</div>
+        <div class="mn-accent">DUKUNGAN NEGARA</div>
+      </div>
+      <div class="market-num-card">
+        <div class="mn-value">80%+</div>
+        <div class="mn-label">UMKM Indonesia tanpa sistem keuangan memadai</div>
+        <div class="mn-accent">KESEMPATAN KASIRA</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="pricing-header">
+    <div class="section-tag reveal">Model Bisnis</div>
+    <h2 class="section-title reveal reveal-delay-1">Mulai gratis,<br><em>tumbuh bersama</em></h2>
+  </div>
+
+  <div class="pricing-grid">
+    <div class="price-card reveal">
+      <div class="pc-tier">Gratis</div>
+      <div class="pc-price">Rp 0 <span>/bulan</span></div>
+      <div class="pc-desc">Fondasi keuangan untuk semua pelaku usaha</div>
+      <ul class="pc-features">
+        <li>Pencatatan transaksi tanpa batas</li>
+        <li>Laporan keuangan otomatis dasar</li>
+        <li>Notifikasi sederhana</li>
+        <li>Dashboard arus kas</li>
+      </ul>
+      <button class="pc-btn outline">Mulai Gratis</button>
+    </div>
+
+    <div class="price-card featured reveal reveal-delay-1">
+      <div class="pc-badge">TERPOPULER</div>
+      <div class="pc-tier">Premium</div>
+      <div class="pc-price">Rp 39rb <span>/bulan</span></div>
+      <div class="pc-desc">Setara 2 cangkir kopi — potensi selamatkan bisnis jutaan rupiah</div>
+      <ul class="pc-features">
+        <li>Semua fitur Gratis</li>
+        <li>KASIRA Alert — peringatan dini AI</li>
+        <li>KASIRA Score — skor kredit alternatif</li>
+        <li>Prediksi arus kas 90 hari</li>
+        <li>AI Mentor Bisnis 24/7</li>
+        <li>Rekomendasi strategi bisnis</li>
+      </ul>
+      <button class="pc-btn solid">Coba Premium</button>
+    </div>
+
+    <div class="price-card reveal reveal-delay-2">
+      <div class="pc-tier">Kemitraan</div>
+      <div class="pc-price">Custom</div>
+      <div class="pc-desc">Untuk bank, fintech, dan platform marketplace</div>
+      <ul class="pc-features">
+        <li>Integrasi API penuh</li>
+        <li>Data wawasan pasar UMKM</li>
+        <li>Komisi penyaluran pinjaman</li>
+        <li>White-label solution</li>
+      </ul>
+      <button class="pc-btn outline">Hubungi Kami</button>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team">
+  <div class="team-header">
+    <div class="section-tag reveal">Tim Pendiri</div>
+    <h2 class="section-title reveal reveal-delay-1" style="text-align:center;margin:0 auto;">Dibangun oleh mereka yang<br><em>dekat dengan masalahnya</em></h2>
+  </div>
+  <div class="team-grid">
+    <div class="team-card reveal">
+      <div class="team-avatar"><i class="fa-solid fa-lightbulb"></i></div>
+      <div class="team-name">Kanaya Surya Sakya Pitra</div>
+      <div class="team-role">Strategi & Bisnis</div>
+      <div class="team-bio">Pemikir ekonomi yang telah membuktikan ketajamannya lewat berbagai kompetisi ekonomi tingkat nasional. Memastikan setiap keputusan produk KASIRA berpijak pada logika bisnis yang kuat.</div>
+    </div>
+    <div class="team-card reveal reveal-delay-1">
+      <div class="team-avatar"><i class="fa-solid fa-display"></i></div>
+      <div class="team-name">Azizah Naura Arifa</div>
+      <div class="team-role">Teknologi & AI</div>
+      <div class="team-bio">Mendalami dunia informatika dan teknologi komputer. Otak teknis di balik sistem kecerdasan buatan yang menggerakkan seluruh ekosistem KASIRA.</div>
+    </div>
+    <div class="team-card reveal reveal-delay-2">
+      <div class="team-avatar"><i class="fa-solid fa-award"></i></div>
+      <div class="team-name">Emilian Halin Usada</div>
+      <div class="team-role">Operasional & Kepemimpinan</div>
+      <div class="team-bio">Pemimpin organisasi yang menjabat sebagai Wakil Ketua MPK. Membangun fondasi operasional dan memastikan tim bergerak dengan arah yang jelas menuju dampak yang nyata.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-content">
+    <h2 class="cta-title reveal">Mulai pahami keuangan usahamu hari ini ! </h2>
+    <p class="cta-sub reveal reveal-delay-1"></br>Jangan tunggu sampai terlambat.
+Ambil kendali atas usahamu sekarang <i class="fa-solid fa-exclamation"></i></p>
+    <div class="cta-actions reveal reveal-delay-2">
+      <button class="btn-primary"><a href="free.html">Gratis Sekarang</a></button>
+      <button class="btn-ghost">Pelajari Lebih Lanjut</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>
+    <div class="footer-logo">KASIRA</div>
+    <div class="footer-tagline">Kecerdasan Arus Kas untuk UMKM Indonesia</div>
+    <div class="footer-copy" style="margin-top:8px;">Solo, Maret 2026 </div>
+  </div>
+  <div class="footer-links">
+    <a href="#features">Fitur</a>
+    <a href="#how">Cara Kerja</a>
+    <a href="#pricing">Harga</a>
+    <a href="#team">Tim</a>
+    <a href="#">Kebijakan Privasi</a>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animateCursor() {
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  cursorRing.style.left = rx + 'px'; cursorRing.style.top = ry + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+document.querySelectorAll('button, a, .feat-card, .team-card, .market-num-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '20px'; cursor.style.height = '20px';
+    cursorRing.style.width = '60px'; cursorRing.style.height = '60px';
+    cursorRing.style.borderColor = '#D4A8C7';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px'; cursor.style.height = '12px';
+    cursorRing.style.width = '40px'; cursorRing.style.height = '40px';
+    cursorRing.style.borderColor = '#B89CC8';
+  });
+});
+
+// SCROLL NAV
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// COUNTER ANIMATION
+function animateCounter(el, target, duration, suffix='') {
+  let start = 0;
+  const step = target / (duration / 16);
+  const id = setInterval(() => {
+    start = Math.min(start + step, target);
+    el.textContent = Math.floor(start) + suffix;
+    if (start >= target) clearInterval(id);
+  }, 16);
+}
+let countersStarted = false;
+const heroSection = document.getElementById('hero');
+
+// SCROLL REVEAL
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+// Trigger counters on load
+setTimeout(() => {
+  animateCounter(document.getElementById('c1'), 64, 1800);
+  animateCounter(document.getElementById('c2'), 63, 1800);
+  animateCounter(document.getElementById('c3'), 60, 1800);
+}, 1000);
+
+// SCORE BARS - trigger on scroll
+const scoreBars = document.querySelectorAll('.score-bar-fill');
+const scoreObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      scoreBars.forEach(bar => {
+        const w = bar.style.width;
+        bar.style.width = '0';
+        setTimeout(() => { bar.style.width = w; }, 200);
+      });
+      scoreObserver.disconnect();
+    }
+  });
+}, { threshold: 0.3 });
+const scoreCard = document.querySelector('.score-card');
+if (scoreCard) scoreObserver.observe(scoreCard);
+
+// PREDICT LINE animation
+const predictLine = document.querySelector('.predict-line');
+if (predictLine) {
+  const length = predictLine.getTotalLength?.() || 300;
+  predictLine.style.strokeDasharray = length;
+  predictLine.style.strokeDashoffset = length;
+  predictLine.style.transition = 'stroke-dashoffset 2s ease';
+  const predictObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        predictLine.style.strokeDashoffset = 0;
+        predictObs.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+  const predictCard = document.querySelector('.predict-card');
+  if (predictCard) predictObs.observe(predictCard);
+}
+
+// PARALLAX on orbs
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  document.querySelectorAll('.hero-orb').forEach((orb, i) => {
+    const speed = [0.15, 0.1, 0.2][i];
+    orb.style.transform = `translateY(${y * speed}px)`;
+  });
+});
+</script>
+</body>
+</html>
